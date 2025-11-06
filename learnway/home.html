@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LearnWay - Dashboard</title>
+    <style>
+        :root {
+            --primary-color: #4a6fa5;
+            --secondary-color: #6b8cbc;
+            --accent-color: #ff7e5f;
+            --light-color: #f5f7fa;
+            --dark-color: #2c3e50;
+            --success-color: #2ecc71;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+            --text-color: #333;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            background-color: white;
+            box-shadow: var(--box-shadow);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .logo span {
+            color: var(--accent-color);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+        }
+
+        nav ul li {
+            margin-left: 20px;
+        }
+
+        nav ul li a {
+            text-decoration: none;
+            color: var(--dark-color);
+            font-weight: 500;
+            transition: color 0.3s;
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+        }
+
+        nav ul li a:hover, 
+        nav ul li a.active {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .logout-btn {
+            background: none;
+            border: none;
+            color: var(--dark-color);
+            cursor: pointer;
+            margin-left: 15px;
+            padding: 5px 10px;
+            border-radius: var(--border-radius);
+            transition: background-color 0.3s;
+        }
+
+        .logout-btn:hover {
+            background-color: var(--light-color);
+        }
+
+        /* Loading Screen */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--light-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loading-spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 2s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Main Content */
+        main {
+            padding: 30px 0;
+            min-height: calc(100vh - 140px);
+        }
+
+        .page-title {
+            margin-bottom: 30px;
+            color: var(--primary-color);
+        }
+
+        /* Dashboard */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 30px;
+        }
+
+        .sidebar {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            height: fit-content;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 10px;
+        }
+
+        .sidebar-menu a {
+            display: block;
+            padding: 12px;
+            text-decoration: none;
+            color: var(--dark-color);
+            border-radius: var(--border-radius);
+            transition: background-color 0.3s;
+        }
+
+        .sidebar-menu a:hover, 
+        .sidebar-menu a.active {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+        }
+
+        .content-area {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            min-height: 600px;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary-color);
+        }
+
+        .card-icon {
+            font-size: 40px;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+        }
+
+        .card h3 {
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        /* Welcome Banner */
+        .welcome-banner {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .welcome-banner h1 {
+            margin-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        .welcome-banner p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Activities */
+        .activities-list {
+            margin-top: 30px;
+        }
+
+        .activity-item {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+
+        .activity-user {
+            display: flex;
+            align-items: center;
+        }
+
+        .activity-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .activity-date {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .activity-content {
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .activity-actions {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #777;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: color 0.3s;
+            padding: 8px 12px;
+            border-radius: var(--border-radius);
+        }
+
+        .action-btn:hover {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+        }
+
+        .action-btn.active {
+            color: var(--accent-color);
+        }
+
+        /* Forms */
+        .post-form {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid #eee;
+        }
+
+        .form-title {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--light-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        /* Profile */
+        .profile-container {
+            display: flex;
+            gap: 30px;
+        }
+
+        .profile-sidebar {
+            flex: 0 0 250px;
+        }
+
+        .profile-content {
+            flex: 1;
+        }
+
+        .profile-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background-color: var(--secondary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 40px;
+            font-weight: bold;
+        }
+
+        .avatar-upload {
+            margin-top: 15px;
+        }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            overflow: hidden;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        .data-table th, 
+        .data-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .data-table th {
+            background-color: var(--light-color);
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .data-table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background-color: var(--secondary-color);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+        }
+
+        /* Page Header */
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h2 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .page-header p {
+            color: #666;
+            font-size: 16px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        /* Loading States */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .loading .loading-spinner {
+            margin: 0 auto 20px;
+        }
+
+        /* Error States */
+        .error {
+            color: var(--danger-color);
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Botões de ação nas postagens */
+.post-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+    flex-wrap: wrap;
+}
+
+.btn-edit {
+    background-color: var(--primary-color);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s;
+}
+
+.btn-edit:hover {
+    background-color: var(--secondary-color);
+}
+
+.btn-delete {
+    background-color: var(--danger-color);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--border-radius);
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.3s;
+}
+
+.btn-delete:hover {
+    background-color: #c0392b;
+}
+
+/* Melhorar a visualização dos cards de postagem */
+.post-card {
+    background: white;
+    border-radius: var(--border-radius);
+    box-shadow: var(--box-shadow);
+    padding: 20px;
+    margin-bottom: 20px;
+    border-left: 4px solid var(--primary-color);
+    transition: transform 0.2s;
+}
+
+.post-card:hover {
+    transform: translateY(-2px);
+}
+
+.post-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.post-info {
+    flex: 1;
+}
+
+.post-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--primary-color);
+    margin-bottom: 5px;
+}
+
+.post-meta {
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.post-type {
+    display: inline-block;
+    background: var(--light-color);
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    color: var(--dark-color);
+    margin-left: 8px;
+}
+
+.post-content {
+    line-height: 1.6;
+    margin-bottom: 15px;
+    white-space: pre-line;
+}
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .profile-container {
+                flex-direction: column;
+            }
+            
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            nav ul {
+                display: none;
+            }
+            
+            .activity-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .activity-actions {
+                justify-content: center;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .welcome-banner {
+                padding: 20px;
+            }
+            
+            .welcome-banner h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Tela de carregamento -->
+    <div id="loading-screen">
+        <div class="loading-spinner"></div>
+        <p>Carregando...</p>
+    </div>
+
+    <!-- Dashboard (inicialmente escondido) -->
+    <div id="dashboard" style="display: none;">
+        <!-- Header -->
+        <header>
+            <div class="container header-content">
+                <div class="logo">Learn<span>Way</span></div>
+                <nav>
+                    <ul>
+                        <li><a href="#" class="active" data-page="home">Início</a></li>
+                        <li><a href="#" data-page="projects">Projetos</a></li>
+                        <li><a href="#" data-page="achievements">Conquistas</a></li>
+                        <li><a href="#" data-page="tasks">Tarefas</a></li>
+                        <li><a href="#" data-page="facts">Fatos</a></li>
+                    </ul>
+                </nav>
+                <div class="user-info">
+                    <div class="user-avatar" id="header-avatar">US</div>
+                    <span id="header-username">Usuário</span>
+                    <button class="logout-btn" id="logout-btn">Sair</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <div class="container">
+                <div class="welcome-banner">
+                    <h1 id="welcome-title">Bem-vindo ao Learn Way!</h1>
+                    <p id="welcome-subtitle">Plataforma para documentar suas conquistas, projetos e aprendizados durante o ano letivo.</p>
+                </div>
+                
+                <div class="dashboard-grid">
+                    <div class="sidebar">
+                        <ul class="sidebar-menu">
+                            <li><a href="#" class="active" data-page="home">Início</a></li>
+                            <li><a href="#" data-page="projects">Projetos</a></li>
+                            <li><a href="#" data-page="achievements">Conquistas</a></li>
+                            <li><a href="#" data-page="tasks">Tarefas</a></li>
+                            <li><a href="#" data-page="facts">Fatos</a></li>
+                            <li><a href="#" data-page="sent">Enviados</a></li>
+                            <li><a href="#" data-page="favorites">Favoritos</a></li>
+                            <li><a href="#" data-page="profile">Perfil</a></li>
+                            <li><a href="#" data-page="students" id="students-menu" style="display: none;">Gerenciar Alunos</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="content-area">
+                        <!-- Home Page Content -->
+                        <div id="home-page" class="page-content">
+                            <div class="cards-grid">
+                                <div class="card" data-page="projects">
+                                    <div class="card-icon">📁</div>
+                                    <h3>Projetos</h3>
+                                    <p>Documente seus trabalhos e pesquisas</p>
+                                </div>
+                                <div class="card" data-page="achievements">
+                                    <div class="card-icon">🏆</div>
+                                    <h3>Conquistas</h3>
+                                    <p>Registre suas vitórias e reconhecimentos</p>
+                                </div>
+                                <div class="card" data-page="tasks">
+                                    <div class="card-icon">📝</div>
+                                    <h3>Tarefas</h3>
+                                    <p>Organize suas atividades e prazos</p>
+                                </div>
+                                <div class="card" data-page="facts">
+                                    <div class="card-icon">📅</div>
+                                    <h3>Fatos</h3>
+                                    <p>Guarde momentos especiais</p>
+                                </div>
+                            </div>
+                            
+                            <h2>Últimas Atividades</h2>
+                            <div class="activities-list" id="activities-container">
+                                <div class="loading">
+                                    <div class="loading-spinner"></div>
+                                    <p>Carregando atividades...</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Projects Page -->
+                        <div id="projects-page" class="page-content" style="display: none;">
+                            <h2>Projetos</h2>
+                            <div class="post-form">
+                                <h3 class="form-title">Novo Projeto</h3>
+                                <div class="form-group">
+                                    <label for="project-title">Título</label>
+                                    <input type="text" id="project-title" class="form-control" placeholder="Título do projeto">
+                                </div>
+                                <div class="form-group">
+                                    <label for="project-description">Descrição</label>
+                                    <textarea id="project-description" class="form-control" placeholder="Descreva seu projeto"></textarea>
+                                </div>
+                                <button class="btn" id="add-project">Adicionar Projeto</button>
+                            </div>
+                            <div class="projects-list" id="projects-container">
+                                <div class="loading">
+                                    <div class="loading-spinner"></div>
+                                    <p>Carregando projetos...</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Sent Page -->
+                        <div id="sent-page" class="page-content" style="display: none;">
+                            <h2>Meus Enviados</h2>
+                            <div class="sent-list" id="sent-container">
+                                <div class="loading">
+                                    <div class="loading-spinner"></div>
+                                    <p>Carregando suas postagens...</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Favorites Page -->
+                        <div id="favorites-page" class="page-content" style="display: none;">
+                            <h2>Meus Favoritos</h2>
+                            <div class="favorites-list" id="favorites-container">
+                                <div class="loading">
+                                    <div class="loading-spinner"></div>
+                                    <p>Carregando favoritos...</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Profile Page -->
+                        <div id="profile-page" class="page-content" style="display: none;">
+                            <h2>Meu Perfil</h2>
+                            <div class="profile-container">
+                                <div class="profile-sidebar">
+                                    <div class="profile-card">
+                                        <div class="profile-avatar" id="profile-avatar">US</div>
+                                        <h3 id="profile-name">Usuário</h3>
+                                        <p id="profile-type">Aluno</p>
+                                        <div class="avatar-upload">
+                                            <input type="file" id="avatar-upload" accept="image/*" style="display: none;">
+                                            <button class="btn btn-small" id="change-avatar">Alterar Foto</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="profile-content">
+                                    <h3>Informações do Perfil</h3>
+                                    <form id="profile-form">
+                                        <div class="form-group">
+                                            <label for="profile-fullname">Nome Completo</label>
+                                            <input type="text" id="profile-fullname" class="form-control" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="profile-email">Email</label>
+                                            <input type="email" id="profile-email" class="form-control" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="profile-password">Nova Senha</label>
+                                            <input type="password" id="profile-password" class="form-control" placeholder="Deixe em branco para manter a atual">
+                                        </div>
+                                        <button type="submit" class="btn">Salvar Alterações</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        
+<!-- Students Page -->
+<div id="students-page" class="page-content" style="display: none;">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2>Gerenciar Alunos</h2>
+            <p>Adicione novos alunos ou edite os existentes</p>
+        </div>
+        <button class="btn btn-success" id="add-student-btn">
+            <span style="font-size: 18px; margin-right: 5px;">+</span>
+            Adicionar Aluno
+        </button>
+    </div>
+    
+    <!-- Modal para adicionar aluno -->
+    <div id="add-student-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+        <div style="background: white; padding: 30px; border-radius: var(--border-radius); width: 90%; max-width: 500px; box-shadow: var(--box-shadow);">
+            <h3 style="margin-bottom: 20px; color: var(--primary-color);">Adicionar Novo Aluno</h3>
+            
+            <form id="add-student-form">
+                <div class="form-group">
+                    <label for="new-student-name">Nome Completo</label>
+                    <input type="text" id="new-student-name" class="form-control" required placeholder="Digite o nome do aluno">
+                </div>
+                
+                <div class="form-group">
+                    <label for="new-student-email">Email</label>
+                    <input type="email" id="new-student-email" class="form-control" required placeholder="Digite o email do aluno">
+                </div>
+                
+                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 25px;">
+                    <button type="button" class="btn btn-danger" id="cancel-add-student">Cancelar</button>
+                    <button type="submit" class="btn btn-success">Adicionar Aluno</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="table-container">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Email</th>
+                    <th>Data de Cadastro</th>
+                    <th>Postagens</th>
+                    <th>Favoritos</th>
+                    <th>Ações</th>
+                </tr>
+            </thead>
+            <tbody id="students-container">
+                <tr>
+                    <td colspan="6" style="text-align: center;">
+                        <div class="loading">
+                            <div class="loading-spinner"></div>
+                            <p>Carregando alunos...</p>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer>
+            <div class="container">
+                <p>LearnWay &copy; 2023 - Plataforma de aprendizagem colaborativa para professores e alunos</p>
+            </div>
+        </footer>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
